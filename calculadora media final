@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Quanto preciso no Exame Final?</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #111827;
+            color: #F9FAFB;
+            padding: 20px;
+            max-width: 500px;
+            margin: auto;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #3B82F6;
+        }
+        
+        label {
+            display: block;
+            margin-top: 10px;
+        }
+        
+        input[type="number"] {
+            width: 100%;
+            padding: 8px;
+            margin-top: 5px;
+            background-color: #1F2937;
+            border: 1px solid #374151;
+            color: #F9FAFB;
+            border-radius: 6px;
+        }
+        
+        input[type="number"]::placeholder {
+            color: #9CA3AF;
+        }
+        
+        .erro {
+            color: #DC2626;
+            font-size: 14px;
+            margin-top: 3px;
+        }
+        
+        .borda-erro {
+            border: 2px solid #DC2626 !important;
+        }
+        
+        button {
+            margin-top: 20px;
+            width: 100%;
+            padding: 10px;
+            background-color: #3B82F6;
+            color: white;
+            border: none;
+            font-size: 16px;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: 0.3s;
+        }
+        
+        button:hover {
+            background-color: #2563EB;
+        }
+        
+        #resultado {
+            margin-top: 20px;
+            font-size: 18px;
+            text-align: center;
+            font-weight: bold;
+        }
+        
+        .aprovado {
+            color: #22C55E;
+        }
+        
+        .reprovado {
+            color: #DC2626;
+        }
+        
+        .atencao {
+            color: #FACC15;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Quanto preciso no Exame Final?</h1>
+    <p>Digite sua <b>Média Semestral (M)</b> para saber se precisa de exame e, se precisar, qual a nota mínima.</p>
+
+    <label for="media">Média Semestral (M):</label>
+    <input type="number" id="media" step="0.01" min="0" max="10" placeholder="Digite sua média" oninput="validarCampo(this)">
+    <div id="erro-media" class="erro"></div>
+
+    <button onclick="calcularNotaNecessaria()">Calcular</button>
+
+    <div id="resultado"></div>
+
+    <script>
+        function validarCampo(campo) {
+            const valor = parseFloat(campo.value);
+            const erroDiv = document.getElementById("erro-" + campo.id);
+
+            if (isNaN(valor)) {
+                erroDiv.innerText = "";
+                campo.classList.remove("borda-erro");
+                return;
+            }
+
+            if (valor < 0 || valor > 10) {
+                erroDiv.innerText = "⚠️ O valor deve estar entre 0 e 10.";
+                campo.classList.add("borda-erro");
+            } else {
+                erroDiv.innerText = "";
+                campo.classList.remove("borda-erro");
+            }
+        }
+
+        function calcularNotaNecessaria() {
+            const media = parseFloat(document.getElementById("media").value);
+            const resultadoDiv = document.getElementById("resultado");
+
+            if (isNaN(media) || media < 0 || media > 10) {
+                resultadoDiv.innerText = "Insira uma média válida entre 0 e 10.";
+                resultadoDiv.className = "reprovado";
+                return;
+            }
+
+            // Regras do regulamento:
+            if (media >= 6) {
+                resultadoDiv.innerText = "✅ Você já está aprovado! Não precisa de exame final.";
+                resultadoDiv.className = "aprovado";
+                return;
+            }
+
+            if (media < 2.5) {
+                resultadoDiv.innerText = "❌ Infelizmente, com média abaixo de 2,5 não há exame final: reprovado.";
+                resultadoDiv.className = "reprovado";
+                return;
+            }
+
+            // Se chegou aqui: 2,5 <= M < 6 → precisa de exame
+            const necessario = 15 - (media * 2);
+
+            if (necessario > 10) {
+                resultadoDiv.innerText = "❌ Mesmo com 10 no exame, não é possível alcançar a média final mínima.";
+                resultadoDiv.className = "reprovado";
+            } else {
+                resultadoDiv.innerText = "⚠️ Você precisa tirar pelo menos " + necessario.toFixed(2) + " no Exame Final.";
+                resultadoDiv.className = "atencao";
+            }
+        }
+    </script>
+
+</body>
+
+</html>
